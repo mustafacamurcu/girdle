@@ -96,11 +96,11 @@
 
 		/* Content Block size (Used for the CURRENT INPUT and LAST EVALUATION display) */
 		.block-content {
-			/* Responsive size: min 30px, scales with 7vw, max 50px (The smaller size) */
-			width: clamp(30px, 7vw, 50px);
-			height: clamp(30px, 7vw, 50px);
-			/* Responsive font size: min 1.0rem, scales with 2.5vw, max 1.5rem */
-			font-size: clamp(1.0rem, 2.5vw, 1.5rem);
+			/* Increased responsive size: min 40px, scales with 9vw, max 65px */
+			width: clamp(40px, 9vw, 65px);
+			height: clamp(40px, 9vw, 65px);
+			/* Increased responsive font size: min 1.2rem, scales with 3vw, max 1.8rem */
+			font-size: clamp(1.2rem, 3vw, 1.8rem);
 			font-weight: 500;
 			border-width: 3px;
 			border-radius: 6px;
@@ -110,9 +110,11 @@
 
 		/* Palette Block size (Clickable Keyboard Keys) */
 		.block-palette {
-			width: clamp(40px, 10vw, 55px);
-			height: clamp(40px, 10vw, 55px);
-			font-size: clamp(1.2rem, 3vw, 1.5rem);
+			/* Increased size: min 50px, scales with 12vw, max 70px */
+			width: clamp(50px, 12vw, 70px);
+			height: clamp(50px, 12vw, 70px);
+			/* Increased font size: min 1.4rem, scales with 3.5vw, max 1.8rem */
+			font-size: clamp(1.4rem, 3.5vw, 1.8rem);
 			cursor: pointer;
 			box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
 			margin: 0;
@@ -126,8 +128,10 @@
 
 		/* Action Button Base Style */
 		.block-action {
-			height: clamp(40px, 10vw, 55px);
-			font-size: clamp(1.2rem, 3vw, 1.5rem);
+			/* Increased height to match new palette size */
+			height: clamp(50px, 12vw, 70px);
+			/* Increased font size */
+			font-size: clamp(1.4rem, 3.5vw, 1.8rem);
 			font-weight: 800;
 			cursor: pointer;
 			box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
@@ -138,19 +142,20 @@
 
 		/* Specific styles for BACKSPACE button (Square Icon) */
 		.block-action-delete {
-			width: clamp(40px, 10vw, 55px);
-			/* Square size matching palette */
+			/* Square size matching new palette size */
+			width: clamp(50px, 12vw, 70px);
 			background-color: #ef4444;
 			/* Red-500 */
 			color: white;
-			font-size: clamp(1.5rem, 4vw, 2rem);
+			/* Increased icon font size */
+			font-size: clamp(1.8rem, 4.5vw, 2.4rem);
 		}
 
-		/* Specific styles for EVALUATE button (Wide) */
+		/* Specific styles for EVALUATE button (Less Wide) */
 		.block-action-main {
 			width: 100%;
 			/* Ensure it always fills the row container width */
-			max-width: 450px;
+			max-width: 250px;
 		}
 
 		/* Styling for the smaller NEXT LEVEL button in the header */
@@ -221,8 +226,9 @@
 		/* Styles for the Blinking Cursor */
 		.cursor {
 			display: inline-block;
-			height: clamp(30px, 7vw, 50px);
-			width: 3px;
+			/* Increased height to match new content block size */
+			height: clamp(40px, 9vw, 65px);
+			width: 4px;
 			background-color: #fcd34d;
 			margin: 0 0.15rem;
 			vertical-align: top;
@@ -260,8 +266,8 @@
 			font-size: 1.25rem;
 			text-align: center;
 			user-select: none;
-			/* REDUCED MARGIN: 20px -> 10px */
-			margin-bottom: 10px;
+			/* Further reduced margin: 10px -> 5px */
+			margin-bottom: 5px;
 			min-height: 100px;
 			/* Ensure there is space even when empty */
 		}
@@ -288,8 +294,8 @@
 			max-width: 100%;
 			width: fit-content;
 			overflow-x: auto;
-			/* REDUCED VERTICAL MARGIN: 20px -> 10px */
-			margin: 10px auto;
+			/* Further reduced vertical margin: 10px -> 5px */
+			margin: 5px auto;
 			flex-shrink: 0;
 		}
 
@@ -297,7 +303,8 @@
 		/* KEYBOARD ZONE */
 		/* ---------------------------------------------------- */
 		#keyboard-container {
-			margin: 0 auto 20px auto;
+			/* Reduced bottom margin: 20px -> 10px */
+			margin: 0 auto 10px auto;
 			display: flex;
 			flex-direction: column;
 			gap: 8px;
@@ -358,7 +365,7 @@
 
 	<!-- Level Details/Rules Section (Dynamic Content) -->
 	<div id="game-info"
-		class="w-full max-w-3xl mx-auto p-4 bg-gray-800 border-2 border-gray-700 text-gray-200 rounded-xl shadow-2xl mb-6">
+		class="w-full max-w-3xl mx-auto p-4 bg-gray-800 border-2 border-gray-700 text-gray-200 rounded-xl shadow-2xl mb-3">
 
 		<!-- Updated structure for Title and Next Level Button -->
 		<div class="flex justify-between items-center mb-2 border-b border-gray-600 pb-2">
