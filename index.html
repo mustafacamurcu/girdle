@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Girdle</title>
+	<meta name="description"
+		content="A puzzle game where you evaluate sequences of blocks according to mathematical rules. Solve 10 challenging levels!">
+	<meta name="keywords" content="puzzle game, block game, math game, logic puzzle, browser game">
+	<meta name="author" content="GIRDLE Game">
+	<!-- Load Tailwind CSS -->
+	<script src="https://cdn.tailwindcss.com"></script>
+	<!-- Load Google Material Icons -->
+	<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+	<style>
+		/* ---------------------------------------------------- */
+		/* BASE STYLES & LAYOUT (Fully Responsive) */
+		/* ---------------------------------------------------- */
+
+		body {
+			background-color: #1f2937;
+			/* Gray-800 */
+			min-height: 100vh;
+			margin: 0;
+			padding: 20px 10px;
+			/* Responsive padding */
+			font-family: 'Inter', sans-serif;
+
+			/* Enable vertical flex layout for stacking elements */
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			box-sizing: border-box;
+			overflow-x: hidden;
+			/* Prevent horizontal scrolling */
+		}
+
+		/* ---------------------------------------------------- */
+		/* HIDE SCROLLBAR STYLES (Keep Scrollability) */
+		/* ---------------------------------------------------- */
+		/* For WebKit browsers (Chrome, Safari, newer mobile browsers) */
+		body::-webkit-scrollbar {
+			display: none;
+			/* Hide the scrollbar */
+			width: 0;
+			/* Fallback for width */
+		}
+
+		/* For Firefox */
+		body {
+			scrollbar-width: none;
+			/* Firefox property to hide scrollbar */
+		}
+
+		/* ---------------------------------------------------- */
+		/* APPLICATION TITLE (Responsive Sizing) */
+		/* ---------------------------------------------------- */
+		#app-title {
+			color: #fcd34d;
+			/* Amber-300 */
+			/* Responsive font size: minimum 2rem, scales with 8vw, maximum 3rem */
+			font-size: clamp(2rem, 8vw, 3rem);
+			font-weight: 900;
+			padding: 10px 0;
+			text-align: center;
+			-webkit-text-stroke: 2px #374151;
+			text-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
+			letter-spacing: 0.1em;
+			width: 100%;
+			max-width: 800px;
+			margin-bottom: 20px;
+			flex-shrink: 0;
+		}
+
+		/* ---------------------------------------------------- */
+		/* BLOCK BASE STYLES */
+		/* ---------------------------------------------------- */
+		.block-base {
+			display: inline-flex;
+			justify-content: center;
+			align-items: center;
+			line-height: 1;
+			white-space: nowrap;
+			border: 4px solid;
+			border-radius: 8px;
+			user-select: none;
+			box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+
+			border-color: #000;
+			background-color: #d1d5db;
+			color: #1f2937;
+			transition: all 0.1s ease-out;
+			flex-shrink: 0;
+		}
+
+		/* Content Block size (Used for the CURRENT INPUT and LAST EVALUATION display) */
+		.block-content {
+			/* Responsive size: min 30px, scales with 7vw, max 50px (The smaller size) */
+			width: clamp(30px, 7vw, 50px);
+			height: clamp(30px, 7vw, 50px);
+			/* Responsive font size: min 1.0rem, scales with 2.5vw, max 1.5rem */
+			font-size: clamp(1.0rem, 2.5vw, 1.5rem);
+			font-weight: 500;
+			border-width: 3px;
+			border-radius: 6px;
+			margin: 0 0.15rem;
+			/* Tighter spacing */
+		}
+
+		/* Palette Block size (Clickable Keyboard Keys) */
+		.block-palette {
+			width: clamp(40px, 10vw, 55px);
+			height: clamp(40px, 10vw, 55px);
+			font-size: clamp(1.2rem, 3vw, 1.5rem);
+			cursor: pointer;
+			box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+			margin: 0;
+			border-width: 3px;
+		}
+
+		.block-palette:hover {
+			opacity: 0.9;
+			transform: scale(1.05);
+		}
+
+		/* Action Button Base Style */
+		.block-action {
+			height: clamp(40px, 10vw, 55px);
+			font-size: clamp(1.2rem, 3vw, 1.5rem);
+			font-weight: 800;
+			cursor: pointer;
+			box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+			margin: 0;
+			border: 3px solid #000;
+			transition: background-color 0.2s, color 0.2s, opacity 0.2s;
+		}
+
+		/* Specific styles for BACKSPACE button (Square Icon) */
+		.block-action-delete {
+			width: clamp(40px, 10vw, 55px);
+			/* Square size matching palette */
+			background-color: #ef4444;
+			/* Red-500 */
+			color: white;
+			font-size: clamp(1.5rem, 4vw, 2rem);
+		}
+
+		/* Specific styles for EVALUATE button (Wide) */
+		.block-action-main {
+			width: 100%;
+			/* Ensure it always fills the row container width */
+			max-width: 450px;
+		}
+
+		/* Styling for the smaller NEXT LEVEL button in the header */
+		#next-level-button {
+			height: 35px;
+			/* Smaller height */
+			font-size: 0.875rem;
+			/* text-sm */
+			padding: 4px 12px;
+			border-width: 2px;
+			border-color: #10b981;
+			/* Emerald-500 */
+			background-color: #059669;
+			/* Emerald-600 */
+			color: white;
+			transition: background-color 0.2s;
+		}
+
+		#next-level-button:hover {
+			background-color: #10b981;
+			/* Emerald-500 on hover */
+		}
+
+		/* Styles for Special Blocks */
+		/* Q is Blue */
+		.block-Q {
+			background-color: #93c5fd;
+			color: #1e3a8a;
+		}
+
+		/* C is Teal */
+		.block-C {
+			background-color: #5eead4;
+			color: #0f766e;
+		}
+
+		/* R is Orange */
+		.block-R {
+			background-color: #fdba74;
+			color: #9a3412;
+		}
+
+		/* V is Light Red */
+		.block-V {
+			background-color: #fecaca;
+			color: #831843;
+		}
+
+		/* P is Pink */
+		.block-P {
+			background-color: #f0abfc;
+			color: #86198f;
+		}
+
+		/* M is Light Green */
+		.block-M {
+			background-color: #bef264;
+			color: #3f6212;
+		}
+
+		/* Styling for the poop emoji block and regular blocks */
+		.block-standard {
+			/* Uses default block-base styling for A, B, X, Y, Z, and 💩 */
+			background-color: #d1d5db;
+			color: #1f2937;
+		}
+
+		/* Styles for the Blinking Cursor */
+		.cursor {
+			display: inline-block;
+			height: clamp(30px, 7vw, 50px);
+			width: 3px;
+			background-color: #fcd34d;
+			margin: 0 0.15rem;
+			vertical-align: top;
+			animation: blink 1s step-end infinite;
+		}
+
+		/* Inline Arrow Icon Styling */
+		.inline-icon {
+			font-size: 1.25em;
+			/* Match text size */
+			color: #fcd34d;
+			/* Amber-300, matching title */
+			vertical-align: middle;
+			/* Center vertically with text */
+			margin: 0 5px;
+			line-height: 1;
+			/* Ensure height doesn't break line spacing */
+			display: inline-block;
+		}
+
+		/* ---------------------------------------------------- */
+		/* RESULT ZONE */
+		/* ---------------------------------------------------- */
+		#result-display {
+			width: 100%;
+			max-width: 900px;
+			padding: 10px;
+			flex-grow: 1;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+
+			color: #d1d5db;
+			font-size: 1.25rem;
+			text-align: center;
+			user-select: none;
+			/* REDUCED MARGIN: 20px -> 10px */
+			margin-bottom: 10px;
+			min-height: 100px;
+			/* Ensure there is space even when empty */
+		}
+
+		.result-row {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: center;
+			padding: 10px 0;
+			width: 100%;
+		}
+
+		/* ---------------------------------------------------- */
+		/* INPUT ZONE */
+		/* ---------------------------------------------------- */
+		#sequence-container {
+			min-height: 50px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			flex-wrap: nowrap;
+			padding: 10px;
+			max-width: 100%;
+			width: fit-content;
+			overflow-x: auto;
+			/* REDUCED VERTICAL MARGIN: 20px -> 10px */
+			margin: 10px auto;
+			flex-shrink: 0;
+		}
+
+		/* ---------------------------------------------------- */
+		/* KEYBOARD ZONE */
+		/* ---------------------------------------------------- */
+		#keyboard-container {
+			margin: 0 auto 20px auto;
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+			max-width: 450px;
+			width: 95%;
+			padding: 10px;
+			flex-shrink: 0;
+
+			background-color: #374151;
+			border: 4px solid #000;
+			border-radius: 16px;
+			box-shadow: 0 8px 15px rgba(0, 0, 0, 0.5);
+		}
+
+		.keyboard-row {
+			display: flex;
+			justify-content: center;
+			gap: 4px;
+			/* Reduced gap for tighter keyboard layout */
+			flex-wrap: wrap;
+			/* Allow wrapping on very small screens */
+		}
+
+		@keyframes blink {
+
+			from,
+			to {
+				opacity: 1;
+			}
+
+			50% {
+				opacity: 0;
+			}
+		}
+	</style>
+	<script>
+		// Use 'Inter' font
+		tailwind.config = {
+			theme: {
+				extend: {
+					fontFamily: {
+						sans: ['Inter', 'sans-serif'],
+					},
+					colors: {
+						amber: { 300: '#fcd34d', 400: '#fbbf24' },
+						emerald: { 500: '#10b981', 600: '#059669' }
+					}
+				}
+			}
+		}
+	</script>
+</head>
+
+<body>
+
+	<!-- Title -->
+	<h1 id="app-title">GIRDLE</h1>
+
+	<!-- Level Details/Rules Section (Dynamic Content) -->
+	<div id="game-info"
+		class="w-full max-w-3xl mx-auto p-4 bg-gray-800 border-2 border-gray-700 text-gray-200 rounded-xl shadow-2xl mb-6">
+
+		<!-- Updated structure for Title and Next Level Button -->
+		<div class="flex justify-between items-center mb-2 border-b border-gray-600 pb-2">
+			<h2 id="level-title" class="text-xl font-extrabold text-amber-300"></h2>
+			<button id="next-level-button"
+				class="block-base block-action px-3 py-1 bg-emerald-500 text-white text-sm font-bold rounded-lg shadow-md hover:bg-emerald-600 hidden"
+				onclick="goToNextLevel()">
+				NEXT LEVEL &gt;
+			</button>
+		</div>
+
+		<div id="game-info-content" class="grid grid-cols-1 gap-y-2 gap-x-4 text-sm">
+			<!-- Dynamic content loaded by renderLevelInfo() -->
+		</div>
+	</div>
+
+	<!-- Result Display (The latest operation: Input -> Result) -->
+	<div id="result-display">
+	</div>
+
+	<!-- Sequence Container (The Input) -->
+	<div id="sequence-container">
+		<!-- Blocks and cursor will be rendered here -->
+	</div>
+
+	<!-- KEYBOARD CONTAINER: Clickable blocks and EVALUATE button -->
+	<div id="keyboard-container">
+		<!-- Keyboard rows and action buttons will be generated here by JavaScript -->
+	</div>
+
+	<script>
+		// Global State
+		let sequence = []; // Stores the letters of the current input blocks
+		let cursorPosition = 0;
+		let isEvaluating = false;
+		let isLevelSolved = false; // Tracks if the level's goal has ever been met
+		let currentLevel = 1; // Start at level 1
+
+		// DOM References
+		const container = document.getElementById('sequence-container');
+		const resultDisplay = document.getElementById('result-display');
+		let evaluateButton; // Reference to the main action button
+		let keyboardContainer;
+
+		// Constants
+		const MAX_INPUT_LENGTH = 10;
+		const BLOCK_POOP = '💩';
+		const ARROW_ICON = '<span class="material-icons inline-icon">arrow_forward</span>';
+
+		// List of all non-special (stable) blocks
+		const STABLE_BLOCKS = ['A', 'B', 'X', 'Y', 'Z'];
+
+		// Operator blocks are always defined, but only visible/allowed from Level 2+
+		const OPERATOR_BLOCKS = ['Q', 'C', 'R', 'V', 'P', 'M'];
+
+		// --- Level Configuration ---
+		const LEVELS = {
+			1: {
+				title: 'Level 1',
+				description: `Rule: Ax ${ARROW_ICON} ${BLOCK_POOP}<br>Rule: Bx ${ARROW_ICON} ${BLOCK_POOP}<br>Goal: x ${ARROW_ICON} ${BLOCK_POOP}`,
+				allowedStableBlocks: ['A', 'B'],
+				allowedOperatorBlocks: [],
+				winConditionCheck: (inputLetters, resultBlocks) => {
+					// Goal: x -> 💩 (Any input that results in the poop emoji)
+					// The core rule is: If the head is a stable block (A or B), it results in 💩
+					return resultBlocks.length === 1 && resultBlocks[0].letter === BLOCK_POOP;
+				},
+			},
+			2: {
+				title: 'Level 2',
+				description: `Rule: Qx ${ARROW_ICON} x<br>Goal: x ${ARROW_ICON} BABA`,
+				allowedStableBlocks: ['A', 'B'],
+				allowedOperatorBlocks: ['Q'],
+
+				winConditionCheck: (inputLetters, resultBlocks) => {
+					// Goal: Output is exactly 'BABA'
+					const target = ['B', 'A', 'B', 'A'];
+
+					if (resultBlocks.length !== target.length) return false;
+
+					const resultLetters = resultBlocks.map(b => b.letter);
+					return target.every((letter, index) => letter === resultLetters[index]);
+				},
+			},
+			3: {
+				title: 'Level 3',
+				description: `Goal: x ${ARROW_ICON} Q`,
+				allowedStableBlocks: ['A', 'B'],
+				allowedOperatorBlocks: ['Q'],
+
+				winConditionCheck: (inputLetters, resultBlocks) => {
+					// Goal: Output is exactly 'Q'
+					const target = ['Q'];
+
+					if (resultBlocks.length !== target.length) return false;
+
+					const resultLetters = resultBlocks.map(b => b.letter);
+					return target.every((letter, index) => letter === resultLetters[index]);
+				},
+			},
+			4: {
+				title: 'Level 4',
+				description: `Rule: Cx ${ARROW_ICON} yQy <i>where</i> x ${ARROW_ICON} y<br>Goal: Cx ${ARROW_ICON} ABQAB`,
+				allowedStableBlocks: ['A', 'B'],
+				allowedOperatorBlocks: ['C', 'Q'],
+
+				winConditionCheck: (inputLetters, resultBlocks) => {
+					// Goal: Cx -> ABQAB
+					// 1. Check Input Constraint: Must start with 'C'
+					if (inputLetters.length === 0 || inputLetters[0] !== 'C') {
+						return false;
+					}
+
+					// 2. Check Output Constraint: Output is exactly 'A B Q A B'
+					const target = ['A', 'B', 'Q', 'A', 'B'];
+
+					if (resultBlocks.length !== target.length) return false;
+
+					const resultLetters = resultBlocks.map(b => b.letter);
+					return target.every((letter, index) => letter === resultLetters[index]);
+				},
+			},
+			5: {
+				title: 'Level 5',
+				description: `Goal: x ${ARROW_ICON} x`,
+				allowedStableBlocks: ['A', 'B'],
+				allowedOperatorBlocks: ['C', 'Q'],
+
+				winConditionCheck: (inputLetters, resultBlocks) => {
+					// Win Condition: Output must exactly match input (x --> x)
+					const resultLetters = resultBlocks.map(b => b.letter);
+
+					if (inputLetters.length === 0 || inputLetters.length !== resultLetters.length) return false;
+
+					return inputLetters.every((letter, index) => letter === resultLetters[index]);
+				},
+			},
+			6: {
+				title: 'Level 6',
+				description: `Goal: x ${ARROW_ICON} xQx`,
+				allowedStableBlocks: ['A', 'B'],
+				allowedOperatorBlocks: ['C', 'Q'],
+
+				winConditionCheck: (inputLetters, resultBlocks) => {
+					// Goal: Output is exactly (input) Q (input) --> x Q x
+					if (inputLetters.length === 0) return false;
+
+					const resultLetters = resultBlocks.map(b => b.letter);
+					const expectedLength = 2 * inputLetters.length + 1;
+
+					if (resultBlocks.length !== expectedLength) return false;
+
+					// 1. Check first 'x' part
+					for (let i = 0; i < inputLetters.length; i++) {
+						if (inputLetters[i] !== resultLetters[i]) return false;
+					}
+
+					// 2. Check 'Q' part
+					if (resultLetters[inputLetters.length] !== 'Q') return false;
+
+					// 3. Check second 'x' part
+					for (let i = 0; i < inputLetters.length; i++) {
+						if (inputLetters[i] !== resultBlocks[inputLetters.length + 1 + i].letter) return false;
+					}
+
+					return true;
+				},
+			},
+			7: {
+				title: 'Level 7',
+				description: `Goal: x ${ARROW_ICON} Ax`,
+				allowedStableBlocks: ['A', 'B'],
+				allowedOperatorBlocks: ['C', 'Q'],
+
+				winConditionCheck: (inputLetters, resultBlocks) => {
+					// Goal: Output is exactly A (input) --> A x
+					if (inputLetters.length === 0) return false;
+
+					const resultLetters = resultBlocks.map(b => b.letter);
+					const expectedLength = inputLetters.length + 1;
+
+					if (resultBlocks.length !== expectedLength) return false;
+
+					// 1. Check the first block is 'A'
+					if (resultLetters[0] !== 'A') return false;
+
+					// 2. Check the rest of the result matches the input (x)
+					const inputMatchesTail = inputLetters.every((inputLetter, index) =>
+						inputLetter === resultLetters[index + 1]
+					);
+
+					return inputMatchesTail;
+				},
+			},
+			8: {
+				title: 'Level 8',
+				description: `Rule: Rx ${ARROW_ICON} yy <i>where</i> x ${ARROW_ICON} y<br>Rule: Qx ${ARROW_ICON} x<br>Goal: x ${ARROW_ICON} xx`,
+				allowedStableBlocks: ['A', 'B'],
+				allowedOperatorBlocks: ['C', 'Q', 'R'],
+
+				winConditionCheck: (inputLetters, resultBlocks) => {
+					// Goal: Output is exactly (input) (input) --> x x
+					if (inputLetters.length === 0) return false;
+
+					const resultLetters = resultBlocks.map(b => b.letter);
+					const expectedLength = 2 * inputLetters.length;
+
+					if (resultBlocks.length !== expectedLength) return false;
+
+					// 1. Check first 'x' part
+					for (let i = 0; i < inputLetters.length; i++) {
+						if (inputLetters[i] !== resultLetters[i]) return false;
+					}
+
+					// 2. Check second 'x' part
+					for (let i = 0; i < inputLetters.length; i++) {
+						if (inputLetters[i] !== resultBlocks[inputLetters.length + i].letter) return false;
+					}
+
+					return true;
+				},
+			},
+			9: {
+				title: 'Level 9',
+				description: `Goal: x ${ARROW_ICON} x`,
+				allowedStableBlocks: ['A', 'B'],
+				allowedOperatorBlocks: ['Q', 'R'], // 'C' is removed here, only Q and R allowed
+
+				winConditionCheck: (inputLetters, resultBlocks) => {
+					// Win Condition: Output must exactly match input (x --> x)
+					const resultLetters = resultBlocks.map(b => b.letter);
+
+					if (inputLetters.length === 0 || inputLetters.length !== resultLetters.length) return false;
+
+					return inputLetters.every((letter, index) => letter === resultLetters[index]);
+				},
+			},
+			10: {
+				title: 'Level 10',
+				description: `Goal: Rx ${ARROW_ICON} xx`,
+				allowedStableBlocks: ['A', 'B'],
+				allowedOperatorBlocks: ['R', 'C', 'Q'],
+
+				winConditionCheck: (inputLetters, resultBlocks) => {
+					// Goal: Rx -> xx (Input starting with R produces duplicated x)
+					// 1. Check Input Constraint: Must start with 'R'
+					if (inputLetters.length === 0 || inputLetters[0] !== 'R') {
+						return false;
+					}
+
+					// 2. Extract x (everything after R)
+					const x = inputLetters.slice(1);
+					if (x.length === 0) return false; // R must have something after it
+
+					// 3. Check Output Constraint: Output is exactly x x (duplicated x)
+					const resultLetters = resultBlocks.map(b => b.letter);
+					const expectedLength = 2 * x.length;
+
+					if (resultBlocks.length !== expectedLength) return false;
+
+					// 4. Check first 'x' part
+					for (let i = 0; i < x.length; i++) {
+						if (x[i] !== resultLetters[i]) return false;
+					}
+
+					// 5. Check second 'x' part
+					for (let i = 0; i < x.length; i++) {
+						if (x[i] !== resultLetters[x.length + i]) return false;
+					}
+
+					return true;
+				},
+			},
+			11: {
+				title: 'Level 11',
+				description: `Goal: x ${ARROW_ICON} ABx`,
+				allowedStableBlocks: ['A', 'B'],
+				allowedOperatorBlocks: ['R', 'Q'],
+
+				winConditionCheck: (inputLetters, resultBlocks) => {
+					// Goal: x -> ABx (Output is 'A', 'B', followed by the input)
+					if (inputLetters.length === 0) return false;
+
+					const resultLetters = resultBlocks.map(b => b.letter);
+					const expectedLength = inputLetters.length + 2; // A + B + input
+
+					if (resultBlocks.length !== expectedLength) return false;
+
+					// 1. Check first block is 'A'
+					if (resultLetters[0] !== 'A') return false;
+
+					// 2. Check second block is 'B'
+					if (resultLetters[1] !== 'B') return false;
+
+					// 3. Check the rest matches the input (x)
+					for (let i = 0; i < inputLetters.length; i++) {
+						if (inputLetters[i] !== resultLetters[i + 2]) return false;
+					}
+
+					return true;
+				},
+			},
+			12: {
+				title: 'Level 12',
+				description: `Rule: Vx ${ARROW_ICON} y' <i>where</i> x ${ARROW_ICON} y <i>and</i> y' <i>denotes reverse of</i> y.<br>For example: VQABCQ ${ARROW_ICON} QCBA<br>Goal: x ${ARROW_ICON} x'`,
+				allowedStableBlocks: ['A', 'B'],
+				allowedOperatorBlocks: ['V', 'C', 'R', 'Q'],
+
+				winConditionCheck: (inputLetters, resultBlocks) => {
+					// Goal: x -> x' (Output is the reverse of the input)
+					if (inputLetters.length === 0) return false;
+
+					const resultLetters = resultBlocks.map(b => b.letter);
+
+					if (resultBlocks.length !== inputLetters.length) return false;
+
+					// Check that the result is exactly the reverse of the input
+					for (let i = 0; i < inputLetters.length; i++) {
+						if (inputLetters[i] !== resultLetters[inputLetters.length - 1 - i]) return false;
+					}
+
+					return true;
+				},
+			},
+			13: {
+				title: 'Level 13',
+				description: `Goal: x ${ARROW_ICON} x'x'`,
+				allowedStableBlocks: ['A', 'B'],
+				allowedOperatorBlocks: ['V', 'C', 'R', 'Q'],
+
+				winConditionCheck: (inputLetters, resultBlocks) => {
+					// Goal: x -> x'x' (Output is reverse of input, followed by reverse of input again)
+					if (inputLetters.length === 0) return false;
+
+					const resultLetters = resultBlocks.map(b => b.letter);
+					const expectedLength = 2 * inputLetters.length; // x' + x'
+
+					if (resultBlocks.length !== expectedLength) return false;
+
+					// Check first x' part (reverse of input)
+					for (let i = 0; i < inputLetters.length; i++) {
+						if (inputLetters[i] !== resultLetters[inputLetters.length - 1 - i]) return false;
+					}
+
+					// Check second x' part (reverse of input again)
+					for (let i = 0; i < inputLetters.length; i++) {
+						if (inputLetters[i] !== resultLetters[inputLetters.length + inputLetters.length - 1 - i]) return false;
+					}
+
+					return true;
+				},
+			},
+			14: {
+				title: 'Level 14',
+				description: `Goal: x ${ARROW_ICON} x'BABA`,
+				allowedStableBlocks: ['A', 'B'],
+				allowedOperatorBlocks: ['V', 'C', 'R', 'Q'],
+
+				winConditionCheck: (inputLetters, resultBlocks) => {
+					// Goal: x -> x'BABA (Output is reverse of input, followed by 'BABA')
+					if (inputLetters.length === 0) return false;
+
+					const resultLetters = resultBlocks.map(b => b.letter);
+					const expectedLength = inputLetters.length + 4; // x' + BABA
+
+					if (resultBlocks.length !== expectedLength) return false;
+
+					// Check first part is x' (reverse of input)
+					for (let i = 0; i < inputLetters.length; i++) {
+						if (inputLetters[i] !== resultLetters[inputLetters.length - 1 - i]) return false;
+					}
+
+					// Check last 4 characters are 'BABA'
+					const suffix = ['B', 'A', 'B', 'A'];
+					for (let i = 0; i < 4; i++) {
+						if (suffix[i] !== resultLetters[inputLetters.length + i]) return false;
+					}
+
+					return true;
+				},
+			},
+			15: {
+				title: 'Level 15',
+				description: `Goal: x ${ARROW_ICON} y <i>and</i> y ${ARROW_ICON} x <i>and</i> x &ne; y`,
+				allowedStableBlocks: ['A', 'B'],
+				allowedOperatorBlocks: ['Q', 'C'],
+				twoStepEvaluation: true,
+
+				winConditionCheck: (inputLetters, intermediateBlocks, finalBlocks) => {
+					// Goal: x -> y and y -> x (bidirectional transformation)
+					if (inputLetters.length === 0) return false;
+
+					const intermediateLetters = intermediateBlocks.map(b => b.letter);
+					const finalLetters = finalBlocks.map(b => b.letter);
+
+					// The final result should match the original input (x -> y -> x)
+					if (finalLetters.length !== inputLetters.length) return false;
+
+					// Check that final result equals original input
+					for (let i = 0; i < inputLetters.length; i++) {
+						if (inputLetters[i] !== finalLetters[i]) return false;
+					}
+
+					// Also ensure we actually did some transformation (intermediate is different from input)
+					if (intermediateLetters.length === inputLetters.length) {
+						let allSame = true;
+						for (let i = 0; i < inputLetters.length; i++) {
+							if (inputLetters[i] !== intermediateLetters[i]) {
+								allSame = false;
+								break;
+							}
+						}
+						if (allSame) return false; // No transformation occurred
+					}
+
+					return true;
+				},
+			},
+			16: {
+				title: 'Level 16',
+				description: `Goal: x ${ARROW_ICON} Ay <i>and</i> y ${ARROW_ICON} Bx`,
+				allowedStableBlocks: ['A', 'B'],
+				allowedOperatorBlocks: ['Q', 'C', 'R'],
+				twoStepEvaluation: true,
+
+				winConditionCheck: (inputLetters, intermediateBlocks, finalBlocks) => {
+					// Goal: x -> Ay and y -> Bx
+					if (inputLetters.length === 0) return false;
+
+					const intermediateLetters = intermediateBlocks.map(b => b.letter);
+					const finalLetters = finalBlocks.map(b => b.letter);
+
+					// First step: x -> Ay (intermediate should start with 'A' followed by some sequence y)
+					if (intermediateLetters.length === 0 || intermediateLetters[0] !== 'A') return false;
+
+					// Extract y from Ay (everything after the first 'A')
+					const yLetters = intermediateLetters.slice(1);
+
+					// Second step: y -> Bx (final should start with 'B' followed by original input x)
+					if (finalLetters.length === 0 || finalLetters[0] !== 'B') return false;
+
+					// Check that the part after 'B' matches the original input x
+					const expectedLength = inputLetters.length + 1; // B + x
+					if (finalLetters.length !== expectedLength) return false;
+
+					for (let i = 0; i < inputLetters.length; i++) {
+						if (inputLetters[i] !== finalLetters[i + 1]) return false;
+					}
+
+					return true;
+				},
+			},
+			17: {
+				title: 'Level 17',
+				description: `Goal: x ${ARROW_ICON} yy <i>and</i> y ${ARROW_ICON} xx <i>and</i> x &ne; y`,
+				allowedStableBlocks: ['A', 'B'],
+				allowedOperatorBlocks: ['Q', 'C', 'R'],
+				twoStepEvaluation: true,
+
+				winConditionCheck: (inputLetters, intermediateBlocks, finalBlocks) => {
+					// Goal: x -> yy and y -> xx (with x ≠ y)
+					if (inputLetters.length === 0) return false;
+
+					const intermediateLetters = intermediateBlocks.map(b => b.letter);
+					const finalLetters = finalBlocks.map(b => b.letter);
+
+					// First step: x -> yy (intermediate should be some sequence y repeated twice)
+					if (intermediateLetters.length === 0 || intermediateLetters.length % 2 !== 0) return false;
+
+					const halfLength = intermediateLetters.length / 2;
+					const yLetters = intermediateLetters.slice(0, halfLength);
+
+					// Check that intermediate is yy (y repeated twice)
+					for (let i = 0; i < halfLength; i++) {
+						if (intermediateLetters[i] !== intermediateLetters[i + halfLength]) return false;
+					}
+
+					// Second step: y -> xx (final should be original input x repeated twice)
+					const expectedFinalLength = 2 * inputLetters.length;
+					if (finalLetters.length !== expectedFinalLength) return false;
+
+					// Check that final is xx (original input repeated twice)
+					for (let i = 0; i < inputLetters.length; i++) {
+						if (inputLetters[i] !== finalLetters[i]) return false;
+						if (inputLetters[i] !== finalLetters[i + inputLetters.length]) return false;
+					}
+
+					// Ensure x ≠ y (transformation actually occurred)
+					if (yLetters.length === inputLetters.length) {
+						let allSame = true;
+						for (let i = 0; i < inputLetters.length; i++) {
+							if (inputLetters[i] !== yLetters[i]) {
+								allSame = false;
+								break;
+							}
+						}
+						if (allSame) return false; // x = y, which violates the constraint
+					}
+
+					return true;
+				},
+			},
+			18: {
+				title: 'Level 18',
+				description: `Goal: x ${ARROW_ICON} yy <i>and</i> y ${ARROW_ICON} x' (reverse of x)`,
+				allowedStableBlocks: ['A', 'B'],
+				allowedOperatorBlocks: ['Q', 'C', 'R', 'V'],
+				twoStepEvaluation: true,
+
+				winConditionCheck: (inputLetters, intermediateBlocks, finalBlocks) => {
+					// Goal: x -> yy and y -> x' (reverse of x)
+					if (inputLetters.length === 0) return false;
+
+					const intermediateLetters = intermediateBlocks.map(b => b.letter);
+					const finalLetters = finalBlocks.map(b => b.letter);
+
+					// First step: x -> yy (intermediate should be some sequence y repeated twice)
+					if (intermediateLetters.length === 0 || intermediateLetters.length % 2 !== 0) return false;
+
+					const halfLength = intermediateLetters.length / 2;
+					const yLetters = intermediateLetters.slice(0, halfLength);
+
+					// Check that intermediate is yy (y repeated twice)
+					for (let i = 0; i < halfLength; i++) {
+						if (intermediateLetters[i] !== intermediateLetters[i + halfLength]) return false;
+					}
+
+					// Second step: y -> x' (final should be reverse of original input x)
+					if (finalLetters.length !== inputLetters.length) return false;
+
+					// Check that final is x' (reverse of original input)
+					for (let i = 0; i < inputLetters.length; i++) {
+						if (inputLetters[i] !== finalLetters[inputLetters.length - 1 - i]) return false;
+					}
+
+					return true;
+				},
+			},
+			// Final challenge level
+			19: {
+				title: 'You made it!',
+				description: `Thanks for playing! The formal system and the puzzles are taken from Chapter 9 <it>'The Gödelian puzzle book'<it> by Raymond M. Smullyan. Here's another OPEN (may not have a solution) problem from that chapter.<br>Goal: x ${ARROW_ICON} xA`,
+				allowedStableBlocks: ['A', 'B'],
+				allowedOperatorBlocks: ['R', 'Q', 'C'],
+
+				winConditionCheck: (inputLetters, resultBlocks) => {
+					// Goal: x -> xA (Output is the input followed by 'A')
+					if (inputLetters.length === 0) return false;
+
+					const resultLetters = resultBlocks.map(b => b.letter);
+					const expectedLength = inputLetters.length + 1; // input + A
+
+					if (resultBlocks.length !== expectedLength) return false;
+
+					// 1. Check the first part matches the input (x)
+					for (let i = 0; i < inputLetters.length; i++) {
+						if (inputLetters[i] !== resultLetters[i]) return false;
+					}
+
+					// 2. Check the last block is 'A'
+					if (resultLetters[resultLetters.length - 1] !== 'A') return false;
+
+					return true;
+				},
+			}
+		};
+		// ---------------------------
+
+		// --- Block and Rendering Logic ---
+
+		/** Helper to create a block object with a temporary ID. */
+		const createBlock = (letter) => ({
+			id: Math.random(),
+			letter: letter.toUpperCase()
+		});
+
+		/** Determines the specific class for a block letter. */
+		const getBlockClass = (letter) => {
+			if (letter === 'Q') return 'block-Q';
+			if (letter === 'C') return 'block-C';
+			if (letter === 'R') return 'block-R';
+			if (letter === 'V') return 'block-V';
+			if (letter === 'P') return 'block-P';
+			if (letter === 'M') return 'block-M';
+			// Use standard styling for A, B, X, Y, Z, and special emojis like 💩
+			return 'block-standard';
+		};
+
+		/** Handles clicking a block in the keyboard to insert it. */
+		window.handlePaletteClick = (letter) => {
+			if (isEvaluating) return; // Keep input disabled during evaluation
+
+			if (sequence.length < MAX_INPUT_LENGTH) {
+				sequence.splice(cursorPosition, 0, letter);
+				cursorPosition++;
+				renderSequence();
+			}
+		};
+
+		/** Handles the Backspace action. */
+		window.handleBackspace = () => {
+			if (isEvaluating) return; // Keep input disabled during evaluation
+
+			if (cursorPosition > 0) {
+				sequence.splice(cursorPosition - 1, 1);
+				cursorPosition--;
+				renderSequence();
+			}
+		};
+
+		/** Renders the level title and description dynamically. */
+		const renderLevelInfo = () => {
+			const infoContainer = document.getElementById('game-info-content');
+			const levelConfig = LEVELS[currentLevel] || LEVELS[1]; // Default to Level 1
+
+			document.getElementById('level-title').textContent = levelConfig.title;
+
+			// Render the description text using innerHTML to display the line break and icon.
+			infoContainer.innerHTML = `
+                <p class="text-base text-left w-full">
+                    ${levelConfig.description}
+                </p>
+            `;
+
+			updateNextLevelButtonDisplay(); // Ensure button visibility is set on load
+		};
+
+		/** Controls the visibility of the NEXT LEVEL button in the header. */
+		const updateNextLevelButtonDisplay = () => {
+			const nextLevelButton = document.getElementById('next-level-button');
+			if (!nextLevelButton) return;
+
+			// Check if Level currentLevel + 1 exists. If it exists, it's not the final level yet.
+			const isFinalLevel = !LEVELS[currentLevel + 1];
+
+			if (isLevelSolved && !isFinalLevel) {
+				nextLevelButton.classList.remove('hidden');
+			} else {
+				nextLevelButton.classList.add('hidden');
+			}
+		};
+
+
+		/** Updates the main action button's text and appearance based on state. */
+		const updateEvaluateButtonDisplay = () => {
+			if (!evaluateButton) return;
+
+			// EVALUATE button always says EVALUATE
+			evaluateButton.textContent = 'EVALUATE';
+			evaluateButton.disabled = isEvaluating;
+
+			// Ensure it uses the default amber color, regardless of solved state (reverting previous change).
+			evaluateButton.classList.remove('bg-emerald-500', 'hover:bg-emerald-600', 'text-white');
+			evaluateButton.classList.add('bg-amber-300', 'hover:bg-amber-400', 'text-gray-800');
+		}
+
+		/** Renders the clickable block keyboard structure. */
+		const renderKeyboard = () => {
+			keyboardContainer = document.getElementById('keyboard-container');
+			if (!keyboardContainer) return;
+
+			keyboardContainer.innerHTML = '';
+
+			const levelConfig = LEVELS[currentLevel] || LEVELS[1];
+			const allowedStableBlocks = levelConfig.allowedStableBlocks || [];
+			let allowedOperators = levelConfig.allowedOperatorBlocks || [];
+			const uniqueOperators = [...new Set(allowedOperators)].sort();
+
+			// --- 1. Combined Block Row ---
+			const combinedBlockRowEl = document.createElement('div');
+			combinedBlockRowEl.className = 'keyboard-row';
+
+			let combinedHtml = '';
+
+			// Add Operator Blocks first
+			combinedHtml += uniqueOperators.map(letter => {
+				const colorClass = getBlockClass(letter);
+				return `<div class="block-base block-palette ${colorClass}" 
+                             onclick="handlePaletteClick('${letter}')">
+                            ${letter}
+                        </div>`;
+			}).join('');
+
+			// Add Stable Blocks next
+			combinedHtml += allowedStableBlocks.map(letter => {
+				const colorClass = getBlockClass(letter);
+				return `<div class="block-base block-palette ${colorClass}" 
+                            onclick="handlePaletteClick('${letter}')">
+                            ${letter}
+                        </div>`;
+			}).join('');
+
+			// Add Backspace button last
+			combinedHtml += `
+                <button class="block-base block-action block-action-delete material-icons"
+                        onclick="handleBackspace()">
+                    backspace
+                </button>
+            `;
+
+			combinedBlockRowEl.innerHTML = combinedHtml;
+			keyboardContainer.appendChild(combinedBlockRowEl);
+
+
+			// --- 2. Render Action Button Row (Evaluate) ---
+			const actionRowEl = document.createElement('div');
+			actionRowEl.className = 'keyboard-row mt-2 w-full';
+
+			const buttonContent = `
+                <button id="evaluate-button" 
+                        class="block-base block-action block-action-main"
+                        onclick="handleEvaluate()">
+                    EVALUATE
+                </button>
+            `;
+
+			actionRowEl.innerHTML = buttonContent;
+			keyboardContainer.appendChild(actionRowEl);
+
+			// Get reference and apply initial styling
+			evaluateButton = document.getElementById('evaluate-button');
+			updateEvaluateButtonDisplay();
+		};
+
+		/** Renders the current block sequence (input) and places the cursor. */
+		const renderSequence = () => {
+			container.innerHTML = '';
+
+			for (let i = 0; i <= sequence.length; i++) {
+
+				// Insert the cursor
+				if (i === cursorPosition) {
+					const cursorEl = document.createElement('div');
+					cursorEl.id = 'cursor';
+					cursorEl.className = 'cursor';
+					container.appendChild(cursorEl);
+				}
+
+				// Insert the block
+				if (i < sequence.length) {
+					const letter = sequence[i];
+					const blockEl = document.createElement('div');
+					const colorClass = getBlockClass(letter);
+					blockEl.className = `block-base block-content ${colorClass}`;
+					blockEl.textContent = letter;
+					container.appendChild(blockEl);
+				}
+			}
+		};
+
+		/** Helper to render a list of blocks, using a specific size class. */
+		const renderBlocks = (blocks, sizeClass) => {
+			return blocks.map(b => {
+				const colorClass = getBlockClass(b.letter);
+				return `<span class="block-base ${sizeClass} ${colorClass}">${b.letter}</span>`;
+			}).join('');
+		};
+
+		/** Renders the input and result blocks in a transaction format. */
+		const renderResult = (inputBlocks, resultBlocks) => {
+
+			const evaluationSizeClass = 'block-content';
+
+			// 1. Input Row
+			const inputHtml = inputBlocks.length > 0 ? renderBlocks(inputBlocks, evaluationSizeClass) :
+				'<span class="text-lg text-gray-500 italic">No input provided</span>';
+			const inputRow = `<div class="result-row">
+                                ${inputHtml}
+                              </div>`;
+
+			// 2. Down Arrow
+			const arrow = `<span class="material-icons text-white text-5xl font-bold py-1">arrow_downward</span>`;
+
+			// 3. Result Row
+			let resultHtml = renderBlocks(resultBlocks, evaluationSizeClass);
+			if (resultBlocks.length === 0 && inputBlocks.length > 0) {
+				// Empty result from a non-empty input
+				resultHtml = `<span class="block-base ${evaluationSizeClass} text-base text-gray-400 italic" 
+                                     style="background-color: transparent; border: none; box-shadow: none;">
+                                    &empty; (Empty)
+                                </span>`;
+			} else if (resultBlocks.length === 0 && inputBlocks.length === 0) {
+				// If both are empty, and we try to render, we ensure the display is cleared.
+				resultDisplay.innerHTML = '';
+				return;
+			}
+
+			const resultRow = `<div class="result-row">
+                                ${resultHtml}
+                              </div>`;
+
+			resultDisplay.innerHTML = inputRow + arrow + resultRow;
+		};
+
+		/** Renders a two-step evaluation showing each step separately */
+		const renderTwoStepResult = (inputBlocks, intermediateBlocks, secondInputBlocks, finalBlocks) => {
+
+			const evaluationSizeClass = 'block-content';
+
+			// === FIRST EVALUATION STEP ===
+			// 1. Input Row
+			const inputHtml = inputBlocks.length > 0 ? renderBlocks(inputBlocks, evaluationSizeClass) :
+				'<span class="text-lg text-gray-500 italic">No input provided</span>';
+			const inputRow = `<div class="result-row">
+                                ${inputHtml}
+                              </div>`;
+
+			// 2. First Down Arrow
+			const arrow = `<span class="material-icons text-white text-5xl font-bold py-1">arrow_downward</span>`;
+
+			// 3. Intermediate Row (result of first evaluation)
+			let intermediateHtml = renderBlocks(intermediateBlocks, evaluationSizeClass);
+			if (intermediateBlocks.length === 0 && inputBlocks.length > 0) {
+				intermediateHtml = `<span class="block-base ${evaluationSizeClass} text-base text-gray-400 italic" 
+                                           style="background-color: transparent; border: none; box-shadow: none;">
+                                           &empty; (Empty)
+                                       </span>`;
+			}
+			const intermediateRow = `<div class="result-row">
+                                        ${intermediateHtml}
+                                      </div>`;
+
+			// === SEPARATION ===
+			const separator = `<div class="result-row">
+                                  <div class="w-full border-t-2 border-gray-500 my-4 opacity-50"></div>
+                               </div>`;
+
+			// === SECOND EVALUATION STEP ===
+			// 4. Second Input Row (extracted from intermediate)
+			const secondInputHtml = secondInputBlocks.length > 0 ? renderBlocks(secondInputBlocks, evaluationSizeClass) :
+				'<span class="text-lg text-gray-500 italic">No second input</span>';
+			const secondInputRow = `<div class="result-row">
+                                       ${secondInputHtml}
+                                     </div>`;
+
+			// 5. Second Down Arrow
+			const arrow2 = `<span class="material-icons text-white text-5xl font-bold py-1">arrow_downward</span>`;
+
+			// 6. Final Result Row
+			let finalHtml = renderBlocks(finalBlocks, evaluationSizeClass);
+			if (finalBlocks.length === 0 && secondInputBlocks.length > 0) {
+				finalHtml = `<span class="block-base ${evaluationSizeClass} text-base text-gray-400 italic" 
+                                    style="background-color: transparent; border: none; box-shadow: none;">
+                                    &empty; (Empty)
+                                </span>`;
+			}
+			const finalRow = `<div class="result-row">
+                                 ${finalHtml}
+                               </div>`;
+
+			resultDisplay.innerHTML = inputRow + arrow + intermediateRow + separator + secondInputRow + arrow2 + finalRow;
+		};
+
+		/** Main recursive evaluation function. */
+		const evaluateSequence = (sequence) => {
+			if (sequence.length === 0) return [];
+
+			const head = sequence[0];
+			const tail = sequence.slice(1);
+
+			// Core Rule: If the head is a Stable Block (A, B, X, Y, Z), it evaluates to the poop emoji.
+			if (STABLE_BLOCKS.includes(head)) {
+				return [createBlock(BLOCK_POOP)];
+			}
+
+			// --- Operator Rules (Applying to the evaluated result of the tail) ---
+
+			if (head === 'Q') {
+				// Qx -> x (Q removes itself, exposing the literal sequence x)
+				// This means Q bypasses the evaluation of the tail and exposes the literal blocks.
+				return tail.map(letter => createBlock(letter));
+			}
+
+			// Perform recursive evaluation of the tail first (y = Eval(x))
+			const yBlocks = evaluateSequence(tail);
+			const yLetters = yBlocks.map(b => b.letter); // Get the letters/symbols from the evaluated blocks (y)
+
+			if (head === 'C') {
+				// Cx -> y Q y where x -> y
+				const qBlock = createBlock('Q');
+				const yCopy1 = yLetters.map(createBlock);
+				const yCopy2 = yLetters.map(createBlock);
+				return [...yCopy1, qBlock, ...yCopy2];
+			} else if (head === 'R') {
+				// Rx -> y y where x -> y
+				const yCopy1 = yLetters.map(createBlock);
+				const yCopy2 = yLetters.map(createBlock);
+				return [...yCopy1, ...yCopy2];
+			} else if (head === 'V') {
+				// Vx -> y_rev where x -> y
+				return yLetters.map(createBlock).reverse();
+			} else if (head === 'P') {
+				// Px -> y y_rev where x -> y
+				const yCopy = yLetters.map(createBlock);
+				const yPrime = yLetters.map(createBlock).reverse();
+				return [...yCopy, ...yPrime];
+			} else if (head === 'M') {
+				// Mx -> shift(y) where x -> y
+				if (yLetters.length === 0) return [];
+				const firstBlock = yLetters[0];
+				const restOfBlocks = yLetters.slice(1);
+				const shiftedSequence = [...restOfBlocks, firstBlock];
+				return shiftedSequence.map(createBlock);
+			} else {
+				return [];
+			}
+		};
+
+		/** Moves to the next level or finishes the game. */
+		window.goToNextLevel = () => {
+			currentLevel++;
+
+			// Check if there are more levels (Level 19 is the final level)
+			if (!LEVELS[currentLevel]) {
+				resultDisplay.innerHTML = `<div class="text-amber-300 text-4xl font-bold p-8">Congratulations! You've completed all the puzzles!<br><br>Thank you for exploring Smullyan's formal system!</div>`;
+				if (keyboardContainer) {
+					keyboardContainer.innerHTML = '';
+				}
+				return;
+			}
+
+			// Reset state for new level
+			sequence = [];
+			cursorPosition = 0;
+			isEvaluating = false;
+			isLevelSolved = false; // Reset solved state for the new level
+
+			// Update UI
+			renderLevelInfo();
+			renderKeyboard();
+			renderSequence();
+			updateNextLevelButtonDisplay(); // Hide button for the new, unsolved level
+			updateEvaluateButtonDisplay(); // Reset EVALUATE button color to default amber
+
+			// Clear history (result display)
+			resultDisplay.innerHTML = '';
+		}
+
+		/** Handles the button click and Enter key press for evaluation. */
+		window.handleEvaluate = () => {
+			if (isEvaluating) return;
+
+			if (sequence.length === 0) return;
+
+			isEvaluating = true;
+			updateEvaluateButtonDisplay(); // Disable button visually
+			resultDisplay.innerHTML = 'Evaluating...';
+
+			// 1. Capture the input sequence
+			const inputBlocks = sequence.map(letter => createBlock(letter));
+			const inputLetters = sequence.map(l => l);
+
+			// 2. Get level configuration
+			const levelConfig = LEVELS[currentLevel];
+
+			// 3. Check if this level requires two-step evaluation
+			if (levelConfig && levelConfig.twoStepEvaluation) {
+				// Two-step evaluation with extraction: x -> Ay, then y -> final
+
+				// Step 1: Evaluate input to get intermediate result (e.g., x -> Ay)
+				const intermediateSequence = evaluateSequence(sequence);
+				const intermediateBlocks = intermediateSequence;
+				const intermediateLetters = intermediateSequence.map(b => b.letter);
+
+				// Step 2: Extract the second input based on level requirements
+				let secondInput = [];
+				if (currentLevel === 16) {
+					// For level 16: x -> Ay, extract y from Ay
+					if (intermediateLetters.length > 0 && intermediateLetters[0] === 'A') {
+						secondInput = intermediateLetters.slice(1); // Extract y from Ay
+					} else {
+						// If intermediate doesn't start with A, use full intermediate as fallback
+						secondInput = intermediateLetters;
+					}
+				} else if (currentLevel === 17 || currentLevel === 18) {
+					// For level 17 & 18: x -> yy, extract y from yy (take first half)
+					if (intermediateLetters.length > 0 && intermediateLetters.length % 2 === 0) {
+						const halfLength = intermediateLetters.length / 2;
+						secondInput = intermediateLetters.slice(0, halfLength); // Extract y from yy
+					} else {
+						// If intermediate is not even length, use full intermediate as fallback
+						secondInput = intermediateLetters;
+					}
+				} else {
+					// For other two-step levels (like level 15), use full intermediate result
+					secondInput = intermediateLetters;
+				}
+
+				// Step 3: Evaluate the extracted input to get final result
+				const finalSequence = evaluateSequence(secondInput);
+				const finalBlocks = finalSequence;
+
+				// Create blocks for the second input to show in rendering
+				const secondInputBlocks = secondInput.map(letter => createBlock(letter));
+
+				// Check win condition with three parameters
+				const winConditionMet = levelConfig.winConditionCheck(inputLetters, intermediateBlocks, finalBlocks);
+
+				// Display two-step result with separated steps
+				renderTwoStepResult(inputBlocks, intermediateBlocks, secondInputBlocks, finalBlocks);
+
+				if (winConditionMet && !isLevelSolved) {
+					// Win! Set state and update button visibility
+					isLevelSolved = true;
+					updateNextLevelButtonDisplay(); // Show the NEXT LEVEL button
+				}
+			} else {
+				// Single-step evaluation (existing behavior)
+				const resultBlocks = evaluateSequence(sequence);
+
+				// Check win condition with two parameters
+				const winConditionMet = levelConfig && levelConfig.winConditionCheck(inputLetters, resultBlocks);
+
+				// Display single-step result
+				renderResult(inputBlocks, resultBlocks);
+
+				if (winConditionMet && !isLevelSolved) {
+					// Win! Set state and update button visibility
+					isLevelSolved = true;
+					updateNextLevelButtonDisplay(); // Show the NEXT LEVEL button
+				}
+			}
+
+			// 5. Reset input sequence and state (ALWAYS reset now)
+			sequence = [];
+			cursorPosition = 0;
+			renderSequence();
+
+			// 6. Cleanup & Update Button Display 
+			isEvaluating = false;
+			updateEvaluateButtonDisplay();
+		}
+
+		/** Main keyboard handler for input and navigation. */
+		const handleKeydown = (event) => {
+			const key = event.key;
+
+			// Allow Enter key to trigger evaluation even if solved, or advance if applicable
+			if (isEvaluating) {
+				// Prevent all other input while evaluating
+				event.preventDefault();
+				return;
+			}
+
+			if (key === 'ArrowLeft') {
+				cursorPosition = Math.max(0, cursorPosition - 1);
+				event.preventDefault();
+			} else if (key === 'ArrowRight') {
+				cursorPosition = Math.min(sequence.length, cursorPosition + 1);
+				event.preventDefault();
+			} else if (key === 'Backspace' && cursorPosition > 0) {
+				handleBackspace();
+				event.preventDefault();
+			} else if (key === 'Delete' && cursorPosition < sequence.length) {
+				sequence.splice(cursorPosition, 1);
+				event.preventDefault();
+			} else if (key === 'Enter') {
+				handleEvaluate();
+				event.preventDefault();
+			} else if (key.length === 1 && key.match(/[a-zA-Z]/)) {
+
+				if (sequence.length < MAX_INPUT_LENGTH) {
+					const letter = key.toUpperCase();
+
+					const levelConfig = LEVELS[currentLevel] || LEVELS[1];
+
+					// Determine allowed blocks from config
+					let allowedBlocks = [...(levelConfig.allowedStableBlocks || [])];
+					allowedBlocks = [...allowedBlocks, ...(levelConfig.allowedOperatorBlocks || [])];
+
+					if (allowedBlocks.includes(letter)) {
+						sequence.splice(cursorPosition, 0, letter);
+						cursorPosition++;
+					}
+				}
+				event.preventDefault();
+			}
+
+			renderSequence();
+		};
+
+		const initialize = () => {
+			document.addEventListener('keydown', handleKeydown);
+
+			renderLevelInfo();
+			renderKeyboard();
+			renderSequence();
+
+			// resultDisplay starts completely empty now.
+		};
+
+		window.onload = initialize;
+	</script>
+</body>
+
+</html>
