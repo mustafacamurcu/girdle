@@ -402,7 +402,41 @@
 		let cursorPosition = 0;
 		let isEvaluating = false;
 		let isLevelSolved = false; // Tracks if the level's goal has ever been met
-		let currentLevel = 1; // Start at level 1
+		let currentLevel = 1; // Start at level 1, will be loaded from cookies
+
+		// Cookie utility functions
+		const setCookie = (name, value, days = 365) => {
+			const expires = new Date();
+			expires.setTime(expires.getTime() + (days * 24 * 60 * 60 * 1000));
+			document.cookie = `${name}=${value};expires=${expires.toUTCString()};path=/`;
+		};
+
+		const getCookie = (name) => {
+			const nameEQ = name + "=";
+			const ca = document.cookie.split(';');
+			for (let i = 0; i < ca.length; i++) {
+				let c = ca[i];
+				while (c.charAt(0) === ' ') c = c.substring(1, c.length);
+				if (c.indexOf(nameEQ) === 0) return c.substring(nameEQ.length, c.length);
+			}
+			return null;
+		};
+
+		const saveProgress = () => {
+			setCookie('girdleCurrentLevel', currentLevel);
+		};
+
+		const loadProgress = () => {
+			const savedLevel = getCookie('girdleCurrentLevel');
+			if (savedLevel) {
+				const level = parseInt(savedLevel, 10);
+				if (level >= 1 && level <= Object.keys(LEVELS).length) {
+					currentLevel = level;
+					return true;
+				}
+			}
+			return false;
+		};
 
 		// DOM References
 		const container = document.getElementById('sequence-container');
@@ -1277,6 +1311,7 @@
 		/** Moves to the next level or finishes the game. */
 		window.goToNextLevel = () => {
 			currentLevel++;
+			saveProgress(); // Save progress when advancing levels
 
 			// Check if there are more levels (Level 19 is the final level)
 			if (!LEVELS[currentLevel]) {
@@ -1450,11 +1485,26 @@
 		const initialize = () => {
 			document.addEventListener('keydown', handleKeydown);
 
+			// Load saved progress
+			const hasProgress = loadProgress();
+
 			renderLevelInfo();
 			renderKeyboard();
 			renderSequence();
 
-			// resultDisplay starts completely empty now.
+			// Show welcome back message if progress was restored
+			if (hasProgress && currentLevel > 1) {
+				resultDisplay.innerHTML = `<div class="text-amber-300 text-lg font-semibold p-4 border border-amber-300 rounded-lg mb-4">
+					Welcome back! You're continuing from Level ${currentLevel}.
+				</div>`;
+
+				// Clear the welcome message after a few seconds
+				setTimeout(() => {
+					resultDisplay.innerHTML = '';
+				}, 4000);
+			}
+
+			// resultDisplay starts completely empty for new players.
 		};
 
 		window.onload = initialize;
